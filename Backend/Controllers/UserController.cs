@@ -59,6 +59,7 @@ namespace Backend.Controllers
                 user.password = updateuserDto.password;
                 user.phone = updateuserDto.phone;
                 user.address = updateuserDto.address;
+                user.profile_img = null;
 
                 Context.Users.Update(user);
                 Context.SaveChanges();
@@ -80,6 +81,20 @@ namespace Backend.Controllers
             Context.Users.Remove(existingUser);
             Context.SaveChanges();
             return StatusCode(200, new { message = "Sikeres törlés:", result = existingUser });
+        }
+
+        [HttpPut("UpdateUserPassword/{id}")]
+        public object UpdateUserPassword([FromRoute] int id, [FromBody] UpdateUserPasswordDTO updateUserPasswordDto)
+        {
+            var user = Context.Users.FirstOrDefault(u => u.id == id);
+            if (user != null)
+            {
+                user.password = updateUserPasswordDto.password;
+                Context.Users.Update(user);
+                Context.SaveChanges();
+                return StatusCode(200, new { message = "Sikeres jelszó frissítés", result = user });
+            }
+            return StatusCode(404, new { message = "Sikertlen jelszó frissítés", result = user });
         }
     }
 }
